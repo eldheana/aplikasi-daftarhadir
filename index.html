@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Hadir Guru — SMPN 4 Wewewa Tengah</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding: 20px 12px;
+      line-height: 1.4;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
+
+    .header-bar {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 16px 22px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .header-bar h1 { font-size: 1.15rem; }
+
+    .status-bar {
+      font-size: 0.83rem;
+      padding: 9px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+    }
+    .status-ok {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 0.98rem;
+      color: var(--primary);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.88rem; font-family: inherit;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border: none; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 4px 8px; font-size: 0.78rem; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+    /* ===== FORMAT LEMBAR CETAK PERSIS EXCEL ===== */
+    .paper {
+      background: #fff;
+      padding: 12mm 14mm;
+      color: #000;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 11pt;
+    }
+
+    .kop-surat {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 3px double #000;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    .kop-logo {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .kop-teks {
+      flex: 1;
+      text-align: center;
+      padding-right: 12px;
+      line-height: 1.25;
+    }
+    .kop-teks .instansi { font-size: 12pt; font-weight: bold; text-transform: uppercase; }
+    .kop-teks .dinas { font-size: 12pt; font-weight: bold; text-transform: uppercase; }
+    .kop-teks .sekolah { font-size: 14pt; font-weight: bold; text-transform: uppercase; }
+    .kop-teks .alamat { font-size: 9.5pt; margin-top: 2px; }
+
+    .judul-blok {
+      text-align: center;
+      font-weight: bold;
+      text-transform: uppercase;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      font-size: 11.5pt;
+    }
+
+    .agenda-table {
+      width: 100%;
+      margin-bottom: 10px;
+      font-size: 10pt;
+      line-height: 1.3;
+      border-collapse: collapse;
+    }
+    .agenda-table td {
+      vertical-align: top;
+      padding: 1px 0;
+    }
+
+    .tabel-hadir {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10pt;
+      margin-bottom: 16px;
+    }
+    .tabel-hadir th, .tabel-hadir td {
+      border: 1px solid #000;
+      padding: 3px 6px;
+    }
+    .tabel-hadir th {
+      text-align: center;
+      background: #e2e8f0;
+      font-weight: bold;
+      vertical-align: middle;
+    }
+    .tabel-hadir .nama-cell {
+      line-height: 1.25;
+    }
+    .tabel-hadir .nama-teks {
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    .tabel-hadir .nip-teks {
+      font-size: 9pt;
+    }
+    .tabel-hadir .ttd-cell {
+      height: 36px;
+      width: 15%;
+      vertical-align: middle;
+    }
+
+    .blok-ttd {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+      font-size: 10.5pt;
+      page-break-inside: avoid;
+    }
+    .ttd-pimpinan {
+      width: 240px;
+      text-align: left;
+      line-height: 1.3;
+    }
+    .ttd-space { height: 55px; }
+
+    .riwayat-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .riwayat-table th, .riwayat-table td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; }
+    .riwayat-table th { color: var(--primary); background: #f8fafc; }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .container { max-width: 100%; }
+      .card { box-shadow: none; padding: 0; margin: 0; }
+      .paper { padding: 0; }
+      .tabel-hadir th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header-bar no-print">
+    <h1>📋 Daftar Hadir Kegiatan — Format Komunitas Belajar</h1>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-success" onclick="simpanArsip()">💾 Simpan Arsip ke Sheet</button>
+      <button class="btn btn-outline" style="background:#fff;" onclick="window.print()">🖨️ Print Daftar Hadir</button>
+    </div>
+  </div>
+
+  <div id="statusBar" class="status-bar no-print">⏳ Menghubungkan ke Spreadsheet (DATA_PEGAWAI)...</div>
+
+  <!-- PANEL INPUT -->
+  <div class="card no-print">
+    <h2>1. Kop, Judul & Mode Kolom Tanda Tangan</h2>
+    <div class="grid-3">
+      <div class="field">
+        <label>Nama Kegiatan (Judul)</label>
+        <input type="text" id="inKegiatan" value="KEGIATAN KOMUNITAS BELAJAR (HARI BELAJAR GURU)" oninput="updatePreview()">
+      </div>
+      <div class="field">
+        <label>Tahun Ajaran</label>
+        <input type="text" id="inTahunAjaran" value="TAHUN AJARAN 2025 / 2026" oninput="updatePreview()">
+      </div>
+      <div class="field">
+        <label>Jumlah Kolom Tanggal TTD</label>
+        <select id="modeTtd" onchange="updatePreview(); renderTabel();">
+          <option value="2" selected>2 Tanggal (Seperti Excel Jan–Jun)</option>
+          <option value="1">1 Tanggal (Kegiatan Tunggal)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Tanggal Pertemuan 1 (Header TTD)</label>
+        <input type="text" id="inTgl1" value="17/01/2026" oninput="updatePreview()">
+      </div>
+      <div class="field" id="wrapTgl2">
+        <label>Tanggal Pertemuan 2 (Header TTD)</label>
+        <input type="text" id="inTgl2" value="31/01/2026" oninput="updatePreview()">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Agenda Kegiatan 1</label>
+      <textarea id="inAgenda1" rows="2" oninput="updatePreview()">1. Sabtu, 17 Januari 2026: Penyusunan struktur dan program kerja Komunitas Belajar semester genap, serta refleksi hasil pembelajaran semester ganjil.</textarea>
+    </div>
+    <div class="field" id="wrapAgenda2">
+      <label>Agenda Kegiatan 2</label>
+      <textarea id="inAgenda2" rows="2" oninput="updatePreview()">2. Sabtu, 31 Januari 2026: Pemetaan kebutuhan belajar murid melalui asesmen diagnostik, dilanjutkan analisis hasil dan pengelompokan murid.</textarea>
+    </div>
+
+    <div class="grid-3">
+      <div class="field">
+        <label>Tanggal TTD Kepala Sekolah</label>
+        <input type="text" id="inTglKepsek" value="17 Januari 2026" oninput="updatePreview()">
+      </div>
+      <div class="field">
+        <label>Nama Kepala Sekolah</label>
+        <input type="text" id="inKepsek" value="SEINGO GOLLU, S.Pd" oninput="updatePreview()">
+      </div>
+      <div class="field">
+        <label>NIP Kepala Sekolah</label>
+        <input type="text" id="inNipKepsek" value="19680708 199702 1 003" oninput="updatePreview()">
+      </div>
+    </div>
+
+    <h2 style="margin-top:16px;">2. Peserta (Otomatis dari DATA_PEGAWAI)</h2>
+    <div class="actions" style="margin-bottom:12px;">
+      <button type="button" class="btn btn-primary" onclick="tarikSemuaPegawai()">📥 Tarik Semua Guru dari Spreadsheet</button>
+      <button type="button" class="btn btn-outline" onclick="tambahBarisKosong()">+ Baris Kosong</button>
+      <button type="button" class="btn btn-danger" style="padding:8px 14px; font-size:0.85rem;" onclick="kosongkanDaftar()">Kosongkan Tabel</button>
+    </div>
+
+    <div class="grid-3">
+      <div class="field">
+        <label>Pilih 1 Guru dari DATA_PEGAWAI</label>
+        <select id="selectPegawai"></select>
+      </div>
+      <div class="field">
+        <label>Keterangan (Opsional)</label>
+        <input type="text" id="newKet" placeholder="Contoh: Hadir / Izin">
+      </div>
+      <div class="field" style="display:flex; align-items:flex-end;">
+        <button type="button" class="btn btn-outline" style="width:100%;" onclick="tambahDariDropdown()">+ Tambah Guru Terpilih</button>
+      </div>
+    </div>
+    <div id="msgSimpan" style="margin-top:8px; font-size:0.84rem;"></div>
+  </div>
+
+  <!-- LEMBAR PREVIEW SIAP PRINT -->
+  <div class="card" style="padding:0; overflow:hidden;">
+    <div class="paper">
+      <div class="kop-surat">
+        <img id="outLogo" class="kop-logo" src="" alt="Logo" style="display:none;">
+        <div class="kop-teks">
+          <div class="instansi">PEMERINTAH KABUPATEN SUMBA BARAT DAYA</div>
+          <div class="dinas">DINAS PENDIDIKAN DAN KEBUDAYAAN</div>
+          <div class="sekolah">SMP NEGERI 4 WEWEWA TENGAH</div>
+          <div class="alamat">Jln. Wee Patando, Ds. Wee Patando, Kec. Wewewa Tengah 87252 ; NPSN: 69883587</div>
+        </div>
+      </div>
+
+      <div class="judul-blok">
+        <div>DAFTAR HADIR GURU</div>
+        <div>SMP NEGERI 4 WEWEWA TENGAH</div>
+        <div id="outKegiatan">KEGIATAN KOMUNITAS BELAJAR (HARI BELAJAR GURU)</div>
+        <div id="outTahunAjaran">TAHUN AJARAN 2025 / 2026</div>
+      </div>
+
+      <table class="agenda-table">
+        <tr>
+          <td style="width:112px;">Agenda Kegiatan</td>
+          <td style="width:12px;">:</td>
+          <td>
+            <div id="outAgenda1"></div>
+            <div id="outAgenda2" style="margin-top:2px;"></div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="tabel-hadir">
+        <thead id="theadHadir"></thead>
+        <tbody id="tbodyHadir"></tbody>
+      </table>
+
+      <div class="blok-ttd">
+        <div class="ttd-pimpinan">
+          <div>Wee Patando, <span id="outTglKepsek">17 Januari 2026</span></div>
+          <div>Kepala Sekolah</div>
+          <div class="ttd-space"></div>
+          <div><b id="outKepsek" style="text-decoration:underline;">SEINGO GOLLU, S.Pd</b></div>
+          <div>NIP. <span id="outNipKepsek">19680708 199702 1 003</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIWAYAT ARSIP -->
+  <div class="card no-print">
+    <h2>3. Arsip Daftar Hadir Kegiatan (LOG_DAFTAR_HADIR)</h2>
+    <div style="overflow-x:auto;">
+      <table class="riwayat-table">
+        <thead>
+          <tr>
+            <th>Nama Kegiatan</th>
+            <th>Tanggal</th>
+            <th>Peserta</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyRiwayat">
+          <tr><td colspan="4" style="color:#64748b;">Memuat arsip...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  // WAJIB GANTI dengan URL Web App Apps Script Daftar Hadir Anda (berakhiran /exec)
+  const API_URL = 'TEMPEL_URL_WEB_APP_ANDA_DISINI';
+
+  let daftarPegawai = [];
+  let peserta = [];
+  let riwayatArsip = [];
+
+  window.onload = function() {
+    updatePreview();
+    renderTabel();
+
+    const statusBar = document.getElementById('statusBar');
+    if (!API_URL || API_URL.includes('TEMPEL_URL')) {
+      statusBar.innerHTML = '⚠️ <b>API_URL belum diisi!</b> Tempelkan URL Web App Apps Script Anda (berakhiran <code>/exec</code>) di dalam kode <code>index.html</code>.';
+      return;
+    }
+
+    fetch(API_URL + '?action=initData')
+      .then(res => res.json())
+      .then(json => {
+        if (json.status === 'success') {
+          daftarPegawai = json.pegawai || [];
+          isiDropdownPegawai();
+
+          if (json.logoBase64) {
+            const img = document.getElementById('outLogo');
+            img.src = json.logoBase64;
+            img.style.display = 'block';
+          }
+
+          riwayatArsip = json.riwayat || [];
+          renderRiwayat();
+
+          statusBar.className = 'status-bar status-ok';
+          statusBar.innerHTML = `✅ Terhubung ke Spreadsheet! <b>${daftarPegawai.length}</b> guru berhasil dimuat dari DATA_PEGAWAI.`;
+        }
+      })
+      .catch(err => {
+        statusBar.innerHTML = '❌ Gagal terhubung ke Apps Script API. Pastikan deployment disetel ke <b>Anyone</b>. Detail: ' + err.message;
+      });
+  };
+
+  function isiDropdownPegawai() {
+    const sel = document.getElementById('selectPegawai');
+    sel.innerHTML = '<option value="">-- Pilih Guru --</option>';
+    daftarPegawai.forEach((p, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = `${p.nama} — ${p.jabatan}`;
+      sel.appendChild(opt);
+    });
+  }
+
+  function tarikSemuaPegawai() {
+    if (daftarPegawai.length === 0) {
+      alert('Data pegawai belum dimuat dari Spreadsheet.');
+      return;
+    }
+    peserta = daftarPegawai.map(p => ({
+      nama: p.nama,
+      nip: p.nip || '-',
+      jabatan: p.jabatan || 'GURU',
+      ket: ''
+    }));
+    renderTabel();
+  }
+
+  function tambahDariDropdown() {
+    const idx = document.getElementById('selectPegawai').value;
+    if (idx === '') return;
+    const p = daftarPegawai[idx];
+    peserta.push({
+      nama: p.nama,
+      nip: p.nip || '-',
+      jabatan: p.jabatan || 'GURU',
+      ket: document.getElementById('newKet').value.trim()
+    });
+    document.getElementById('newKet').value = '';
+    renderTabel();
+  }
+
+  function tambahBarisKosong() {
+    peserta.push({ nama: '', nip: '', jabatan: '', ket: '' });
+    renderTabel();
+  }
+
+  function kosongkanDaftar() {
+    peserta = [];
+    renderTabel();
+  }
+
+  function hapusPeserta(idx) {
+    peserta.splice(idx, 1);
+    renderTabel();
+  }
+
+  function updatePreview() {
+    const mode = document.getElementById('modeTtd').value;
+    document.getElementById('wrapTgl2').style.display = (mode === '2') ? 'block' : 'none';
+    document.getElementById('wrapAgenda2').style.display = (mode === '2') ? 'block' : 'none';
+
+    document.getElementById('outKegiatan').textContent = document.getElementById('inKegiatan').value;
+    document.getElementById('outTahunAjaran').textContent = document.getElementById('inTahunAjaran').value;
+    document.getElementById('outAgenda1').textContent = document.getElementById('inAgenda1').value;
+    document.getElementById('outAgenda2').textContent = (mode === '2') ? document.getElementById('inAgenda2').value : '';
+    document.getElementById('outTglKepsek').textContent = document.getElementById('inTglKepsek').value;
+    document.getElementById('outKepsek').textContent = document.getElementById('inKepsek').value;
+    document.getElementById('outNipKepsek').textContent = document.getElementById('inNipKepsek').value;
+
+    renderHeaderTabel();
+  }
+
+  function renderHeaderTabel() {
+    const mode = document.getElementById('modeTtd').value;
+    const tgl1 = document.getElementById('inTgl1').value || '-';
+    const tgl2 = document.getElementById('inTgl2').value || '-';
+    const thead = document.getElementById('theadHadir');
+
+    if (mode === '2') {
+      thead.innerHTML = `
+        <tr>
+          <th rowspan="2" style="width:36px;">NO</th>
+          <th rowspan="2" style="width:36%;">NAMA</th>
+          <th rowspan="2" style="width:19%;">JABATAN</th>
+          <th colspan="2" style="width:28%;">TANDA TANGAN</th>
+          <th rowspan="2" style="width:11%;">KET</th>
+          <th rowspan="2" class="no-print" style="width:44px;">Hapus</th>
+        </tr>
+        <tr>
+          <th style="font-size:9pt;">${tgl1}</th>
+          <th style="font-size:9pt;">${tgl2}</th>
+        </tr>
+      `;
+    } else {
+      thead.innerHTML = `
+        <tr>
+          <th style="width:36px;">NO</th>
+          <th style="width:38%;">NAMA</th>
+          <th style="width:21%;">JABATAN</th>
+          <th style="width:22%;">TANDA TANGAN<br><span style="font-size:8.5pt; font-weight:normal;">${tgl1}</span></th>
+          <th style="width:12%;">KET</th>
+          <th class="no-print" style="width:44px;">Hapus</th>
+        </tr>
+      `;
+    }
+  }
+
+  function renderTabel() {
+    renderHeaderTabel();
+    const mode = document.getElementById('modeTtd').value;
+    const tbody = document.getElementById('tbodyHadir');
+    const colSpanTotal = (mode === '2') ? 7 : 6;
+
+    if (peserta.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="${colSpanTotal}" style="text-align:center; color:#64748b; padding:12px;">Belum ada peserta. Klik "Tarik Semua Guru dari Spreadsheet" atau "+ Baris Kosong".</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = peserta.map((p, i) => {
+      const no = i + 1;
+      const nipTeks = (p.nip && p.nip !== '-') ? `NIP. ${p.nip}` : (p.nama ? 'NIP. -' : '');
+      const ttdCols = (mode === '2')
+        ? `<td class="ttd-cell"></td><td class="ttd-cell"></td>`
+        : `<td class="ttd-cell" style="width:22%; vertical-align:top; font-size:9pt;">${no}.</td>`;
+
+      return `
+        <tr>
+          <td style="text-align:center;">${no}</td>
+          <td class="nama-cell">
+            <div class="nama-teks">${p.nama}</div>
+            <div class="nip-teks">${nipTeks}</div>
+          </td>
+          <td style="text-align:center; text-transform:uppercase;">${p.jabatan}</td>
+          ${ttdCols}
+          <td style="text-align:center;">${p.ket || ''}</td>
+          <td class="no-print" style="text-align:center;">
+            <button type="button" class="btn btn-danger" onclick="hapusPeserta(${i})">×</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function simpanArsip() {
+    const msg = document.getElementById('msgSimpan');
+    msg.innerHTML = '<span style="color:#475569;">⏳ Menyimpan arsip ke Spreadsheet...</span>';
+
+    const payload = {
+      action: 'simpanArsip',
+      data: {
+        kegiatan: document.getElementById('inKegiatan').value,
+        tanggal: document.getElementById('inTgl1').value + (document.getElementById('modeTtd').value === '2' ? ' & ' + document.getElementById('inTgl2').value : ''),
+        tempat: document.getElementById('inTahunAjaran').value,
+        kepsek: document.getElementById('inKepsek').value,
+        pangkat: '',
+        nip: document.getElementById('inNipKepsek').value,
+        peserta: peserta
+      }
+    };
+
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+      .then(res => res.json())
+      .then(res => {
+        if (res.status === 'success') {
+          msg.innerHTML = `<span style="color:#166534;">✅ ${res.message}</span>`;
+          riwayatArsip = res.riwayat || [];
+          renderRiwayat();
+        } else {
+          msg.innerHTML = `<span style="color:#b91c1c;">❌ ${res.message}</span>`;
+        }
+      })
+      .catch(err => {
+        msg.innerHTML = `<span style="color:#b91c1c;">❌ Koneksi gagal: ${err.message}</span>`;
+      });
+  }
+
+  function renderRiwayat() {
+    const tbody = document.getElementById('tbodyRiwayat');
+    if (riwayatArsip.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="color:#64748b;">Belum ada arsip kegiatan tersimpan.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = riwayatArsip.map((r, i) => `
+      <tr>
+        <td><b>${r.kegiatan}</b><br><small style="color:#64748b;">${r.tempat}</small></td>
+        <td>${r.tanggal}</td>
+        <td>${r.jumlah} orang</td>
+        <td><button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.76rem;" onclick="bukaArsip(${i})">Tampilkan</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function bukaArsip(idx) {
+    const r = riwayatArsip[idx];
+    if (!r) return;
+    document.getElementById('inKegiatan').value = r.kegiatan;
+    if (r.tempat) document.getElementById('inTahunAjaran').value = r.tempat;
+    if (r.kepsek) document.getElementById('inKepsek').value = r.kepsek;
+    if (r.nip) document.getElementById('inNipKepsek').value = r.nip;
+    peserta = r.peserta || [];
+    updatePreview();
+    renderTabel();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
