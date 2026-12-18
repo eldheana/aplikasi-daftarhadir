@@ -491,15 +491,15 @@
 
   function ambilPeran(p) {
     const mode = document.getElementById('pilihPeran').value;
-    if (mode === 'waliKelas') return p.waliKelas || '';
-    if (mode === 'panitiaSts') return p.panitiaSts || '';
-    if (mode === 'panitiaSas') return p.panitiaSas || '';
+    if (mode === 'waliKelas') return (p.waliKelas && p.waliKelas.trim() !== '') ? p.waliKelas : (p.jabatan || 'GURU');
+    if (mode === 'panitiaSts') return (p.panitiaSts && p.panitiaSts.trim() !== '') ? p.panitiaSts : (p.jabatan || 'GURU');
+    if (mode === 'panitiaSas') return (p.panitiaSas && p.panitiaSas.trim() !== '') ? p.panitiaSas : (p.jabatan || 'GURU');
     return p.jabatan || 'GURU';
   }
 
   function perbaruiPeranSemua() {
     peserta = peserta.map(item => {
-      const ref = daftarPegawai.find(g => g.nama === item.nama);
+      const ref = daftarPegawai.find(g => g.nama.trim().toLowerCase() === item.nama.trim().toLowerCase());
       return ref ? { ...item, jabatan: ambilPeran(ref) } : item;
     });
     renderTabel();
