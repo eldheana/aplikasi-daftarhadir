@@ -274,7 +274,17 @@
       </div>
     </div>
 
-    <h2 style="margin-top:16px;">2. Peserta (Urut & Sinkron dari DATA_PEGAWAI)</h2>
+   <h2 style="margin-top:16px;">2. Peserta (Urut & Sinkron dari DATA_PEGAWAI)</h2>
+    <div class="field" style="max-width:340px;">
+      <label>Tampilkan Kolom JABATAN dari:</label>
+      <select id="pilihPeran" onchange="perbaruiPeranSemua()">
+        <option value="jabatan" selected>Jabatan Utama (GURU / KEPSEK / WAKASEK)</option>
+        <option value="waliKelas">Wali Kelas (mis. IX B, VIII A)</option>
+        <option value="panitiaSts">Panitia STS (mis. Ketua Panitia)</option>
+        <option value="panitiaSas">Panitia SAS (mis. Penanggung Jawab)</option>
+      </select>
+    </div>
+
     <div class="actions" style="margin-bottom:12px;">
       <button type="button" class="btn btn-primary" onclick="tarikSemuaPegawai()">📥 Tarik Semua Guru (Berurutan)</button>
       <button type="button" class="btn btn-outline" onclick="tambahBarisKosong()">+ Baris Kosong</button>
@@ -479,6 +489,22 @@
     });
   }
 
+  function ambilPeran(p) {
+    const mode = document.getElementById('pilihPeran').value;
+    if (mode === 'waliKelas') return p.waliKelas || '';
+    if (mode === 'panitiaSts') return p.panitiaSts || '';
+    if (mode === 'panitiaSas') return p.panitiaSas || '';
+    return p.jabatan || 'GURU';
+  }
+
+  function perbaruiPeranSemua() {
+    peserta = peserta.map(item => {
+      const ref = daftarPegawai.find(g => g.nama === item.nama);
+      return ref ? { ...item, jabatan: ambilPeran(ref) } : item;
+    });
+    renderTabel();
+  }
+
   function tarikSemuaPegawai() {
     if (daftarPegawai.length === 0) {
       alert('Data pegawai belum dimuat dari Spreadsheet.');
@@ -487,7 +513,7 @@
     peserta = daftarPegawai.map(p => ({
       nama: p.nama,
       nip: p.nip || '-',
-      jabatan: p.jabatan || 'GURU',
+      jabatan: ambilPeran(p),
       ket: ''
     }));
     renderTabel();
@@ -500,7 +526,7 @@
     peserta.push({
       nama: p.nama,
       nip: p.nip || '-',
-      jabatan: p.jabatan || 'GURU',
+      jabatan: ambilPeran(p),
       ket: document.getElementById('newKet').value.trim()
     });
     document.getElementById('newKet').value = '';
